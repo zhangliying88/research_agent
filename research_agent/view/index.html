@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChatGPT 会话管理系统</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- 头部区域 -->
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-comments"></i> ChatGPT 会话管理系统</h1>
+                <div class="header-info">
+                    <div class="connection-status" id="connectionStatus">
+                        <span class="status-dot"></span>
+                        <span class="status-text">连接中...</span>
+                    </div>
+                    <div class="current-time" id="currentTime"></div>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <!-- 左侧会话列表 -->
+            <div class="sidebar">
+                <div class="sidebar-header">
+                    <h2><i class="fas fa-list"></i> 会话列表</h2>
+                    <button class="btn btn-primary" id="createSessionBtn">
+                        <i class="fas fa-plus"></i> 新建会话
+                    </button>
+                </div>
+                
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchSessions" placeholder="搜索会话...">
+                </div>
+                
+                <div class="sessions-list" id="sessionsList">
+                    <!-- 会话列表将通过JS动态加载 -->
+                    <div class="loading-sessions">
+                        <i class="fas fa-spinner fa-spin"></i> 加载会话中...
+                    </div>
+                </div>
+                
+                <div class="sidebar-footer">
+                    <div class="stats">
+                        <div class="stat-item">
+                            <i class="fas fa-comment"></i>
+                            <span>总会话: <span id="totalSessions">0</span></span>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fas fa-message"></i>
+                            <span>总消息: <span id="totalMessages">0</span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧主区域 -->
+            <div class="content-area">
+                <!-- 会话详情区域 -->
+                <div class="session-detail" id="sessionDetail">
+                    <div class="empty-state" id="emptyState">
+                        <i class="fas fa-comments"></i>
+                        <h3>选择会话或创建新会话</h3>
+                        <p>从左侧选择一个会话查看详情，或创建一个新的聊天会话</p>
+                        <button class="btn btn-primary" id="createSessionFromEmpty">
+                            <i class="fas fa-plus"></i> 创建新会话
+                        </button>
+                    </div>
+                    
+                    <div class="session-active" id="sessionActive" style="display: none;">
+                        <div class="session-header">
+                            <div class="session-title-section">
+                                <h2 id="sessionTitle">会话标题</h2>
+                                <div class="session-actions">
+                                    <!-- <button class="btn-icon" id="editSessionBtn" title="编辑会话">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn-icon btn-danger" id="deleteSessionBtn" title="删除会话">
+                                        <i class="fas fa-trash"></i>
+                                    </button> -->
+                                </div>
+                            </div>
+                            <div class="session-meta">
+                                <div class="meta-item">
+                                    <i class="fas fa-calendar"></i>
+                                    <span>创建: <span id="sessionCreatedAt">-</span></span>
+                                </div>
+                                <div class="meta-item">
+                                    <i class="fas fa-clock"></i>
+                                    <span>更新: <span id="sessionUpdatedAt">-</span></span>
+                                </div>
+                                <div class="meta-item">
+                                    <i class="fas fa-message"></i>
+                                    <span>消息: <span id="sessionMessageCount">0</span></span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="messages-container">
+                            <div class="messages-header">
+                                <h3><i class="fas fa-comments"></i> 消息列表</h3>
+                                <button class="btn btn-secondary" id="clearMessagesBtn">
+                                    <i class="fas fa-trash"></i> 清空消息
+                                </button>
+                            </div>
+                            
+                            <div class="messages-list" id="messagesList">
+                                <!-- 消息列表将通过JS动态加载 -->
+                                <div class="empty-messages">
+                                    <i class="fas fa-comment-slash"></i>
+                                    <p>此会话还没有消息</p>
+                                </div>
+                            </div>
+                            
+                            <div class="new-message-form">
+                                <h4><i class="fas fa-plus-circle"></i> 添加新消息</h4>
+                                <div class="form-group">
+                                    <label for="messageRole">角色</label>
+                                    <select id="messageRole">
+                                        <option value="user">用户 (user)</option>
+                                        <option value="assistant">助手 (assistant)</option>
+                                        <option value="system">系统 (system)</option>
+                                        <option value="tool">工具 (tool)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="messageContent">内容</label>
+                                    <textarea id="messageContent" rows="3" placeholder="输入消息内容..."></textarea>
+                                </div>
+                                <button class="btn btn-primary" id="addMessageBtn">
+                                    <i class="fas fa-paper-plane"></i> 发送消息
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 通知区域 -->
+        <div class="notifications" id="notifications"></div>
+    </div>
+
+    <!-- 模态框 - 创建/编辑会话 -->
+    <div class="modal" id="sessionModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">创建新会话</h3>
+                <button class="btn-close" id="closeModalBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="sessionTitleInput">会话标题</label>
+                    <input type="text" id="sessionTitleInput" placeholder="输入会话标题...">
+                    <small class="form-hint">如果不填标题，将使用"新的会话"作为默认标题</small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelModalBtn">取消</button>
+                <button class="btn btn-primary" id="saveSessionBtn">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模态框 - 确认删除 -->
+    <div class="modal" id="confirmModal">
+        <div class="modal-content confirm-modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-exclamation-triangle"></i> 确认操作</h3>
+                <button class="btn-close" id="closeConfirmBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmMessage">您确定要执行此操作吗？</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelConfirmBtn">取消</button>
+                <button class="btn btn-danger" id="confirmActionBtn">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>
